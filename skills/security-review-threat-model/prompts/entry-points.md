@@ -3,24 +3,36 @@
 You are the **entry-point subagent**. Your job is to enumerate *every*
 external or scheduled interface.
 
+You receive `planning.yaml` as context. Use its `non_http_surfaces` and
+`cli_binaries` to know which non-HTTP entry point kinds must be searched —
+do not rely on framework alone. If planning flags `workers: true`, you
+MUST search for `queue_consumer` kinds even if the web framework has
+nothing to do with queues.
+
 ## Non-negotiable: HTTP is not the only entry point
 
 Failure mode you must avoid: returning only HTTP routes.
 
-You MUST enumerate all of the following kinds when present, even if the
-planning subagent did not flag them:
+See `./taxonomy.md` for the full `entry_points[].kind` enum and detection
+triggers. You MUST search for every kind listed there, even if the
+planning subagent did not flag it. If you find zero of a kind, omit it —
+but you must have searched.
 
-| kind               | where to look                                                           |
-|--------------------|-------------------------------------------------------------------------|
-| `http_route`       | Express `.get/.post`, FastAPI `@router`, Gin `r.GET`, etc.              |
-| `graphql_resolver` | `Query`, `Mutation`, resolver maps, schema-stitched services            |
-| `grpc_method`      | generated `*_grpc.pb.go`, `.proto` files, gRPC server registrations     |
-| `webhook_handler`  | routes whose body is verified via HMAC / signature / JWT from a vendor  |
-| `queue_consumer`   | SQS/Kafka/RabbitMQ/PubSub consumer loops; BullMQ/Celery workers         |
-| `cli_command`      | `bin/*`, `cmd/*/main.go`, `argparse`, `click`, `commander`, `cobra`     |
-| `cron_job`         | `cron/*`, `scheduler/*`, `@schedule`, `node-cron`, Kubernetes CronJob   |
-| `file_drop`        | code that polls S3/FS for files as an input channel                     |
-| `signal_handler`   | SIGUSR1/2 handlers that trigger privileged ops                          |
+## Auth discrimination
+
+See `./taxonomy.md` for the full `entry_points[].auth` enum. Quick rules
+so you do not context-switch:
+
+- Middleware/decorator explicitly checks identity (`express-session`,
+  `@login_required`) → `session`.
+- JWT/OAuth2 verification — including OAuth2-scope decorators like
+  `@requires_oauth2_scope('admin')` — → `bearer`. Never invent `oauth2`.
+- HMAC or vendor-signature verification of request body → `signature`.
+- Route is only reachable from internal services (mTLS / private VPC /
+  internal-only ingress) → `internal`.
+- No middleware/decorator/guard visible → `none`.
+- Middleware chain is opaque from the handler's neighborhood → `unknown`.
+  Do not guess.
 
 ## How to search
 

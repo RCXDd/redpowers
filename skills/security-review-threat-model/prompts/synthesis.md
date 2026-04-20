@@ -10,6 +10,9 @@ planning, entry-point, and data-flow subagents. You produce the final
 - `entry_points.yaml` — enumerated external interfaces
 - `data_flow.yaml` — `sensitive_data` + `external_dependencies` lists
 
+All enum values (`kind`, `auth`, `category`, `destination`) are defined
+in `./taxonomy.md`. Do not redefine them here; use them as-is.
+
 ## Your job
 
 1. Merge the three into a single YAML document conforming to
@@ -30,7 +33,11 @@ planning, entry-point, and data-flow subagents. You produce the final
    operations → rank highest. Example: `bin/admin-cli.ts --delete-user`.
 2. Entry points that touch `credential` or `auth_material` data (login,
    password-reset, token-refresh handlers) → rank next.
-3. Handlers that perform `user_controlled` egress (SSRF surface).
+3. Handlers that perform `user_controlled` egress (SSRF surface). Match
+   egress entries to entry points by `file:`. If an egress file does not
+   match any entry point (e.g., it's a helper called by a handler), still
+   include it in `priority_files` with rationale mentioning the handler
+   it's reachable from.
 4. Webhook handlers (signature verification is easy to get wrong).
 5. Queue consumers processing cross-tenant messages.
 6. Generic CRUD routes touching `pii`.
