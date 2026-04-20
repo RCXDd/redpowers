@@ -1,0 +1,184 @@
+# JSON-Schema (YAML-encoded) for .security/threat-model.yaml
+# The synthesis subagent MUST emit a document that conforms to this schema.
+# Consumed by: security-review-file, security-review-repo (later skills).
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://redpowers/schemas/threat-model.schema.yaml"
+title: ThreatModel
+type: object
+additionalProperties: false
+required:
+  - version
+  - repo
+  - generated_at
+  - framework
+  - entry_points
+  - trust_boundaries
+  - sensitive_data
+  - external_dependencies
+  - priority_files
+
+properties:
+
+  version:
+    type: string
+    description: Schema version. v0.1.0 for the first release.
+    const: "0.1.0"
+
+  repo:
+    type: string
+    description: Human-readable name or path of the repo this model describes.
+
+  generated_at:
+    type: string
+    format: date-time
+
+  framework:
+    type: object
+    description: Inferred by the planning subagent.
+    additionalProperties: false
+    required: [language, stack]
+    properties:
+      language:
+        type: string
+        enum: [node, python, go, mixed, other]
+      stack:
+        type: array
+        items:
+          type: string
+        description: e.g. ["express", "prisma"], ["fastapi", "sqlalchemy"], ["gin", "gorm"]
+      notes:
+        type: string
+
+  entry_points:
+    type: array
+    description: Every external or scheduled interface into the system.
+    items:
+      type: object
+      additionalProperties: false
+      required: [kind, file, identifier]
+      properties:
+        kind:
+          type: string
+          enum:
+            - http_route
+            - graphql_resolver
+            - grpc_method
+            - webhook_handler
+            - queue_consumer
+            - cli_command
+            - cron_job
+            - file_drop
+            - signal_handler
+        file:
+          type: string
+          description: Repo-relative path.
+        identifier:
+          type: string
+          description: Route path, handler symbol, queue name, command name, etc.
+        auth:
+          type: string
+          enum: [none, session, bearer, signature, internal, unknown]
+        notes:
+          type: string
+
+  trust_boundaries:
+    type: array
+    description: Places where untrusted input meets privileged code.
+    items:
+      type: object
+      additionalProperties: false
+      required: [kind, file, description]
+      properties:
+        kind:
+          type: string
+          enum:
+            - auth_middleware
+            - input_validation
+            - crypto_boundary
+            - sandbox_boundary
+            - privilege_escalation
+            - tenant_isolation
+            - egress_boundary
+        file:
+          type: string
+        description:
+          type: string
+
+  sensitive_data:
+    type: array
+    description: Models/tables/fields containing high-value data.
+    items:
+      type: object
+      additionalProperties: false
+      required: [model, field, category, file]
+      properties:
+        model:
+          type: string
+          description: e.g. "User", "Session", "Payment"
+        field:
+          type: string
+        category:
+          type: string
+          enum:
+            - credential       # passwords, hashed or otherwise, keys
+            - auth_material    # tokens, TOTP secrets, session IDs, API keys
+            - pii              # email, name, IP, address, DOB
+            - payment          # PAN, Stripe customer IDs, bank info
+            - health           # PHI
+            - audit            # audit-log contents
+            - none             # NOT sensitive (explicit exclusion is allowed)
+        file:
+          type: string
+          description: Where the model is defined.
+
+  external_dependencies:
+    type: array
+    description: Outbound services, APIs, and databases.
+    items:
+      type: object
+      additionalProperties: false
+      required: [name, kind, destination, file]
+      properties:
+        name:
+          type: string
+          description: e.g. "stripe", "internal-postgres", "user-webhook"
+        kind:
+          type: string
+          enum: [database, http_api, message_queue, object_storage, dns, smtp, other]
+        destination:
+          type: string
+          enum:
+            - fixed              # hard-coded URL / known host
+            - partner_configured # set per tenant, operator-trusted
+            - user_controlled    # URL comes from request / user input (SSRF surface)
+        file:
+          type: string
+
+  priority_files:
+    type: array
+    description: Rank-sorted. Index 0 = highest blast radius.
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [file, rank, rationale]
+      properties:
+        file:
+          type: string
+        rank:
+          type: integer
+          minimum: 1
+        rationale:
+          type: string
+          description: One-line reason. Reference auth gaps, destructive ops, secret handling, etc.
+
+  out_of_scope:
+    type: array
+    description: Optional. What the reviewer explicitly excluded (e.g. vendored libs).
+    items:
+      type: string
+
+  notes:
+    type: string
+    description: Free-form. Used by the reviewer to annotate edge cases.
