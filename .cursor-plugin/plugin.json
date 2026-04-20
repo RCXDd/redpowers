@@ -1,22 +1,21 @@
 {
-  "name": "superpowers",
-  "displayName": "Superpowers",
-  "description": "Core skills library: TDD, debugging, collaboration patterns, and proven techniques",
-  "version": "5.0.7",
+  "name": "redpowers",
+  "displayName": "Redpowers",
+  "description": "LLM-native vulnerability discovery as a Superpowers fork. Four security-review skills for Web/SaaS code.",
+  "version": "0.1.0",
   "author": {
-    "name": "Jesse Vincent",
-    "email": "jesse@fsck.com"
+    "name": "Redpowers contributors (fork of Superpowers by Jesse Vincent)"
   },
-  "homepage": "https://github.com/obra/superpowers",
-  "repository": "https://github.com/obra/superpowers",
+  "homepage": "https://github.com/RCXDd/redpowers",
+  "repository": "https://github.com/RCXDd/redpowers",
   "license": "MIT",
   "keywords": [
+    "security",
+    "vulnerability-discovery",
+    "code-review",
+    "appsec",
     "skills",
-    "tdd",
-    "debugging",
-    "collaboration",
-    "best-practices",
-    "workflows"
+    "superpowers-fork"
   ],
   "skills": "./skills/",
   "agents": "./agents/",
