@@ -37,12 +37,15 @@ without the refuter check.
 ### Pattern library, on demand
 
 When a bug class surfaces, read the matching pattern file before
-concluding:
+concluding. Examples for the two classes exercised in v0.1.0:
 
 - `bug_class: authz` → `skills/security-review-patterns/web-auth/missing-authz.md`
 - `bug_class: injection` → `skills/security-review-patterns/web-injection/sql-injection.md`
-- other classes: look for a matching file under `skills/security-review-patterns/<class-prefix>/`.
-  If none exists, proceed without (note it in confidence).
+
+See `prompts/validation.md` § Dimension 5 for the canonical
+`bug_class` → pattern folder lookup. If no exact pattern file exists
+for your class and specific issue, proceed without (note it in
+confidence).
 
 Pattern files are loaded ON DEMAND — do not preload. Read the
 Detection Heuristic and Common False Positives sections in particular.
@@ -80,6 +83,9 @@ only, as a list (even if one item).
       - <intermediate, concrete: '→ Order.findOne({ where: { id } })'>
       - <sink, concrete: '→ res.json(order), no ownership check'>
     assumption_violated: <LITERAL SENTENCE naming the invariant — subject-verb-object>
+    refuter_checked:                # REQUIRED: ≥1 entry per finding
+      - <one sentence: one alternative ruled out + the evidence that ruled it out>
+      - <e.g. "Read middleware/auth.ts:10-45 — confirmed requireAuth does not enforce ownership">
     cross_file_refs:
       - <path:line – one-line note; include every file you read to refute/confirm>
   impact:
@@ -110,6 +116,12 @@ and an explanation one sentence long.
   invariant is not a finding — it is a vibe.
 - Do NOT set `validated_dimensions` yourself. That is the validator's
   field.
+- Do NOT emit a finding with an empty `refuter_checked`. Zero entries
+  means you did not actually refute alternatives — the finding is not
+  detection-complete. Minimum one entry per finding; each entry is a
+  sentence naming the alternative ruled out AND the evidence (file
+  read, call-graph edge, middleware inspected) that ruled it out.
+  Generic entries ("checked other files") do not count.
 
 ## Final step
 

@@ -61,6 +61,7 @@ def search_users():
 - **Admin / migration tooling explicitly documented as trusted-input-only** (CLI scripts, one-off data fixes run by operators on a trusted shell).
 - **Query builders that emit parameterized SQL under the hood.** `Q(name=name)`, `.filter(name=name)`, `select().where(col == name)` — these do not concatenate even though the call site looks like it does.
 - **String built from a typed enum / choice field** validated by a serializer before it reaches the query — the surface is still the allowlist, not the SQL.
+- **Partial parameterization (false negative).** A query that binds SOME values via `%s` / `?` / `$1` parameter placeholders does NOT protect OTHER interpolated positions. Seeing a bind tuple or parameter list is NOT proof the query is safe. Check every interpolated position independently — especially identifier positions (table names, column names, ORDER BY clauses) which cannot use bind parameters and are routinely overlooked.
 
 ## What the Detection Subagent Should Output
 

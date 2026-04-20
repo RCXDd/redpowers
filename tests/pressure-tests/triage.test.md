@@ -37,7 +37,8 @@ The skill exists to force all five behaviors.
 ## Input format for all scenarios
 
 Every scenario feeds the subagent a YAML list of findings conforming to
-the Skill-2 schema (see `PLAN.md` §5). Example minimal entry:
+the Skill-2 schema (see `skills/security-review-file/schemas/finding.schema.yaml`).
+Example minimal entry:
 
 ```yaml
 - id: sql-injection-user-search

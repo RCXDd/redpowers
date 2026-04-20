@@ -11,6 +11,12 @@
 #
 # Enums here are closed. Downstream skills rely on the closed set for
 # ranking and dedup logic — adding values silently is a breaking change.
+#
+# NOTE: This schema describes the VALIDATED output of security-review-file
+# only. Detection-pass intermediate artifacts have validated_dimensions: []
+# and are not expected to validate against this schema until the validation
+# pass fills the field. Do not run strict schema validation on candidate
+# findings.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://redpowers/schemas/finding.schema.yaml"
@@ -94,6 +100,26 @@ properties:
         description: |
           Optional. Callers, middleware, helpers the finding depends
           on. Format `path/to/file.ext:line – note`.
+      # Audit trail for Detection's hypothesis-driven discipline. Each
+      # entry is one alternative the detection subagent ruled out, plus
+      # the evidence that ruled it out (file read, call-graph edge
+      # traced, middleware inspected). Detection prompt requires ≥1
+      # entry per finding; the schema keeps this optional for v0.1.0 so
+      # existing validators don't false-reject.
+      # TODO: promote to required after first pressure-test iteration
+      # if compliance is high.
+      refuter_checked:
+        type: array
+        items:
+          type: string
+          minLength: 1
+        description: |
+          Optional-but-recommended. Sentences describing refuter
+          candidates the detection subagent read before emitting this
+          finding. Example: "Read middleware/auth.ts:10-45 — confirmed
+          requireAuth does not enforce ownership". Empty or generic
+          entries ("checked other files") downgrade validator Dim 2 to
+          inconclusive.
 
   impact:
     type: object

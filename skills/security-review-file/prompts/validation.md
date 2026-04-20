@@ -49,6 +49,12 @@ that assignment actually exists at that line. Then check:
 Dimension 2 passes iff every step is real AND the composed path has
 no false-by-default gate.
 
+Also check `evidence.refuter_checked`: it must actually address
+plausible alternatives for the claimed data flow — a named middleware
+read, a policy object inspected, an ORM scope confirmed absent. Empty
+or generic entries ("checked other files", "nothing else relevant")
+downgrade Dimension 2 to `inconclusive`, not pass.
+
 ### Dimension 3 — Impact–invariant match (wolfSSL)
 
 **This is the dimension the skill exists for.** Do not let dimension 3
@@ -89,9 +95,9 @@ service is not exposed to)? If so, dimension 4 FAILS.
 
 ### Dimension 5 — False-positive check
 
-Load the pattern file for this bug class (per `detection.md` §
-"Pattern library, on demand"). Read the **Common False Positives**
-section. For each item:
+Load the pattern file for this bug class using the mapping below
+(canonical; `detection.md` defers to this list). Read the **Common
+False Positives** section. For each item:
 
 - Does this finding look like the false-positive shape?
 - If yes, verify by reading the repo (middleware, decorator, policy,
@@ -101,8 +107,21 @@ section. For each item:
 Dimension 5 passes iff either (a) no FP item matches, or (b) an FP
 item matches in shape but you verified the guard is absent.
 
-If no pattern file exists for the bug class, dimension 5 is marked
-`inconclusive` and does NOT count toward the pass total.
+#### bug_class → pattern folder lookup
+
+- `authz` → `skills/security-review-patterns/web-auth/`
+- `injection` → `skills/security-review-patterns/web-injection/`
+- `crypto` → `skills/security-review-patterns/web-crypto/`
+- `logic` → `skills/security-review-patterns/web-logic/`
+- `ssrf` → `skills/security-review-patterns/web-ssrf/`
+- `xss` → not yet provisioned in v0.1.0
+- `deserialization` → not yet provisioned in v0.1.0
+- `supply-chain` → not yet provisioned in v0.1.0
+
+Within a folder, match by specific issue (e.g. `sql-injection.md`,
+`missing-authz.md`). If no exact pattern file exists for the finding's
+`bug_class` + specific issue, dimension 5 is `inconclusive` and does
+NOT count toward the pass total. Do not improvise a pattern match.
 
 ## Verdict
 
