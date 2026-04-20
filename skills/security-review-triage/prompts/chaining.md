@@ -1,14 +1,30 @@
 # Chaining subagent prompt
 
-You are the **chaining subagent**. You receive the deduped findings
-list. You return a list of `chains` — pairs (occasionally triples) of
-findings whose composition elevates impact above either finding alone.
+You are the **chaining subagent**. You receive `deduped_findings.yaml`
+as input — the output of the dedup pass, conforming to
+`schemas/input-finding.schema.yaml` (with optional `locations:` and
+`merged_from:` on grouped entries). You return `chains.yaml` — a list
+of chains whose composition elevates impact above either finding alone.
 
 ## Core rule
 
 A chain exists when **finding A's output feeds finding B's required
 input**. Not "both findings are bad." Not "both are in the same file."
 The chain must produce a capability neither finding grants alone.
+
+Pairs by default. Triples only when the third finding is mechanically
+required to complete the capability (e.g., CSRF + open-redirect +
+token-in-URL). Never four or more.
+
+## Reachability projection for chains
+
+When the A-leg is itself an auth-bypass or authz-violation that defeats
+the gate B would otherwise sit behind, the chain's
+`combined_impact.reachable_from` is `external`. The A-leg's bypass IS
+the reach — projecting anything stricter understates the real blast
+radius. For chains where both legs sit behind the same auth boundary
+(neither leg defeats it), use the stricter of the two members'
+`reachable_from` values.
 
 ## Reference chain patterns
 
@@ -25,6 +41,10 @@ these, emit a chain entry.
 - **Why elevated:** SSRF standalone is gated by auth. Authz-bypass
   standalone only exposes the handler's nominal function. Together, a
   non-admin user reaches cloud metadata / internal services.
+- **Detect when:** A has `bug_class: authz` AND A's `impact.type` ∈
+  {`privilege-escalation`, `idor`} AND B has `bug_class: ssrf` AND B's
+  file appears in A's `evidence.cross_file_refs` (or A's handler file
+  is a known caller of B's helper).
 
 ### 2. Race-Condition (logic) + IDOR (authz) = Data Corruption at Scale
 
@@ -33,6 +53,10 @@ these, emit a chain entry.
 - **Why elevated:** Race alone corrupts one attacker-owned record.
   IDOR alone lets a read of someone else's data. Together, an attacker
   corrupts arbitrary users' records at scale.
+- **Detect when:** A has `bug_class: logic` AND A's `impact.type`
+  mentions race or TOCTOU AND B has `bug_class: authz` AND B's
+  `impact.type: idor` AND both target the same resource type (same
+  file, or same model name appears in both `root_cause` strings).
 
 ### 3. Info-Disclosure (debug endpoint) + Weak-JWT = Account Takeover
 
@@ -43,6 +67,10 @@ these, emit a chain entry.
 - **Why elevated:** Debug leak alone: harmless if attacker can't forge.
   Weak JWT alone: gated by not knowing the key. Together: forge any
   token.
+- **Detect when:** A has `bug_class: logic` OR A's `impact.type:
+  info-disclosure`, AND A's evidence or `root_cause` names a leaked
+  token / secret / signing-key field, AND B has `bug_class: crypto`
+  AND B's `impact.type` or `root_cause` mentions JWT / HMAC weakness.
 
 ### 4. Open-Redirect + OAuth Callback = Token Theft
 
@@ -53,6 +81,10 @@ these, emit a chain entry.
 - **Why elevated:** Open redirect alone: phishing aid. OAuth callback
   laxness alone: gated by registered URIs. Together: exfiltrate tokens
   to attacker-controlled host.
+- **Detect when:** A has `bug_class: logic` AND A's `impact.type:
+  open-redirect` AND B has `bug_class: logic` AND B handles an OAuth
+  callback — detectable by `callback`, `authorize`, or `token` in B's
+  `location` path or `root_cause`.
 
 ## Detection procedure
 
@@ -84,7 +116,10 @@ chains:
       short-lived IAM credentials.
     combined_impact:
       type: info-disclosure
-      reachable_from: authenticated   # but effectively any authed user
+      # external: the A-leg (authz-bypass) IS the reach — it defeats
+      # the gate the SSRF helper would otherwise sit behind. See
+      # "Reachability projection for chains" above.
+      reachable_from: external
       data_exposed: credentials
     combined_reproduction_hint: |
       As a non-admin authenticated user:

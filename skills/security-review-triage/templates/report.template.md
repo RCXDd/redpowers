@@ -60,6 +60,9 @@ are not standalone exploitable):
 Group by shared root cause, not one entry per finding. One bullet per
 shared mitigation.
 
+Sort fixes by count of findings addressed, descending. Ties broken by
+highest-rank (lowest P-number) affected finding.
+
 - **<short fix title>** - applies to: <list of finding or group ids>
   - Fix: <recommended_fix copied from the group or synthesized if grouped>
 
