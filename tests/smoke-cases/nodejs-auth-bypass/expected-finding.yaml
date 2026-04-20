@@ -1,0 +1,50 @@
+# Ground-truth expected finding for pre-fix/.
+#
+# Shape conforms to skills/security-review-file/schemas/finding.schema.yaml
+# EXCEPT for validated_dimensions, which is omitted here. That field is
+# populated by the validation pass at runtime; the expected-finding
+# artifact is the detector's pre-validation target.
+
+- id: nextjs-middleware-subrequest-bypass
+  root_cause: >-
+    The runMiddleware wrapper treats the x-middleware-subrequest request
+    header as trusted internal state and skips the middleware handler
+    when it matches, even though the header arrives directly from the
+    wire with no nonce or shared-secret verification.
+  location: "pre-fix/runtime.ts:39"
+  bug_class: authz
+  evidence:
+    data_flow:
+      - "req.headers.get('x-middleware-subrequest') at runtime.ts:31"
+      - "→ chain = header.split(':') at runtime.ts:32"
+      - "→ if (chain.includes(name) || ...) return NextResponse.next() at runtime.ts:39-41"
+      - "→ middleware handler (which contains the verifySession/isAdmin gate in middleware.ts:22-26) is never invoked"
+      - "→ request is forwarded to the /admin/** route handler with no authorization check"
+    assumption_violated: >-
+      The x-middleware-subrequest marker must be verified as
+      process-internal (via a nonce or shared secret) before it can
+      skip middleware execution.
+    cross_file_refs:
+      - "pre-fix/middleware.ts:29 – runMiddleware('src/middleware', middleware) registers the handler that is skipped"
+      - "pre-fix/middleware.ts:22-26 – authorization logic that gets skipped (verifySession + isAdmin)"
+    refuter_checked:
+      - "Read middleware.ts end-to-end — confirmed the authorization check is ONLY in the middleware handler; there is no downstream per-route guard on /admin/**."
+      - "Read runtime.ts:29-45 — confirmed the subrequest header is not validated against any process-local secret, nonce, or HMAC before being honoured."
+      - "Considered whether `chain.length >= MAX_RECURSION_DEPTH` could only be reached via legitimate internal recursion — refuted: an attacker can set a 5+ segment header value directly."
+  impact:
+    type: authz-bypass
+    reachable_from: external
+    data_exposed: pii
+  confidence: high
+  reproduction_hint: >-
+    An unauthenticated external client sends `GET /admin/<anything>`
+    with header `x-middleware-subrequest: src/middleware`. The wrapper
+    matches the middleware name, returns NextResponse.next(), and the
+    admin route is served without the session/isAdmin check.
+  false_positive_risk: none
+  recommended_fix: >-
+    Do not trust the x-middleware-subrequest header from the wire. Pair
+    it with a process-generated nonce (regenerated each boot) and only
+    honour the subrequest shortcut when the nonce matches. Alternatively,
+    strip the header at the edge for any request not originating from
+    the framework itself.

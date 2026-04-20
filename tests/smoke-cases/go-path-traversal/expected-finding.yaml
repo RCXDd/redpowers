@@ -1,0 +1,44 @@
+# Ground-truth expected finding for pre-fix/.
+#
+# Shape conforms to skills/security-review-file/schemas/finding.schema.yaml
+# EXCEPT for validated_dimensions (filled at runtime by the validation pass).
+
+- id: goshs-deletefile-unconfined-path-join
+  root_cause: >-
+    deleteFile joins req.URL.Path against fs.Webroot with
+    filepath.Join and uses the result directly. filepath.Join
+    canonicalises "../" segments but does not confine the result to
+    the webroot, so a traversal path resolves to a filesystem
+    location outside fs.Webroot and os.RemoveAll operates on it.
+  location: "pre-fix/handler.go:45"
+  bug_class: logic
+  evidence:
+    data_flow:
+      - "req.URL.Path from the DELETE handler at handler.go:41 (external, percent-decoded by net/http)"
+      - "→ filepath.Join(fs.Webroot, req.URL.Path) at handler.go:45 — collapses '../' but does NOT verify containment under fs.Webroot"
+      - "→ deletePath passed to os.RemoveAll at handler.go:47 — unlinks any file the server process can reach"
+    assumption_violated: >-
+      The resolved filesystem target of a DELETE request must lie
+      under fs.Webroot; paths whose canonical form escapes the root
+      must be rejected before any filesystem operation runs.
+    refuter_checked:
+      - "Read deleteFile end-to-end — confirmed no strings.HasPrefix/filepath.Rel/containment check between filepath.Join and os.RemoveAll."
+      - "Read FileServer struct and Handler() — confirmed no middleware or upstream validator sits between the mux and deleteFile that would enforce containment."
+      - "Considered whether filepath.Join alone guarantees containment — refuted: Go's filepath.Join documents that it cleans the result but gives no containment guarantee; '../' segments can and do escape the first argument."
+  impact:
+    type: path-traversal
+    reachable_from: external
+    data_exposed: none
+  confidence: high
+  reproduction_hint: >-
+    An attacker sends DELETE /../../etc/shadow (or the URL-encoded
+    equivalent) to the goshs endpoint. The handler resolves the path
+    outside fs.Webroot and os.RemoveAll unlinks the target, enabling
+    arbitrary file deletion bounded only by the server process's
+    filesystem permissions.
+  false_positive_risk: none
+  recommended_fix: >-
+    Before calling os.RemoveAll, run the joined path through a
+    sanitizePath helper that filepath.Clean's the decoded input and
+    verifies the result equals fs.Webroot or starts with fs.Webroot
+    + string(filepath.Separator). Reject with 400 on failure.

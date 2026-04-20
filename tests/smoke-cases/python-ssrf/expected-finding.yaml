@@ -1,0 +1,49 @@
+# Ground-truth expected finding for pre-fix/.
+#
+# Shape conforms to skills/security-review-file/schemas/finding.schema.yaml
+# EXCEPT for validated_dimensions (filled at runtime by the validation pass).
+
+- id: weasyprint-default-fetcher-follows-redirects
+  root_cause: >-
+    default_url_fetcher opens the caller-supplied URL with
+    urllib.request.urlopen, which transparently follows HTTP 3xx
+    redirects. The embedder's SSRF allowlist runs once on the initial
+    URL and never on the redirect target, so a redirect escapes the
+    policy.
+  location: "pre-fix/urls.py:46"
+  bug_class: ssrf
+  evidence:
+    data_flow:
+      - "request.form['url'] at app.py:48 (external, untrusted)"
+      - "→ _is_safe_host(parsed.hostname) at app.py:52 — vets ONLY the initial hostname"
+      - "→ default_url_fetcher(target) at app.py:57"
+      - "→ urllib.request.urlopen(request, ...) at urls.py:46 — follows 3xx via HTTPRedirectHandler"
+      - "→ response.read() from the redirect target (potentially 127.0.0.1 / 169.254.169.254 / a private host) returned to the caller at urls.py:50"
+    assumption_violated: >-
+      Every URL the fetcher actually dereferences — including every
+      redirect target — must be subject to the embedder's SSRF policy
+      before the response body is returned to the caller.
+    cross_file_refs:
+      - "pre-fix/app.py:40-58 – embedder that applies _is_safe_host only to the initial URL"
+    refuter_checked:
+      - "Read app.py end-to-end — confirmed the SSRF allowlist (_is_safe_host) runs exactly once on the initial parsed.hostname and is not re-invoked after the fetcher starts."
+      - "Read urls.py:25-53 — confirmed no custom redirect handler or allow_redirects=False; the stdlib default follows 3xx."
+      - "Considered whether the ALLOWED_PROTOCOLS check at urls.py:38 mitigates the flaw — refuted: it rejects file:/data: on the initial URL only, and still permits http→http redirects into private space."
+  impact:
+    type: ssrf
+    reachable_from: external
+    data_exposed: credentials
+  confidence: high
+  reproduction_hint: >-
+    An unauthenticated caller POSTs to /render with url set to a
+    public endpoint they control. That endpoint replies 302 Location:
+    http://169.254.169.254/latest/meta-data/iam/security-credentials/
+    (or any other internal URL). The fetcher follows the redirect and
+    returns the internal response body to the caller.
+  false_positive_risk: none
+  recommended_fix: >-
+    Disable redirect-following in the default fetcher (install a
+    urllib opener with a no-op redirect handler, or pass
+    allow_redirects=False if migrating to requests). Callers that
+    need redirects must opt in explicitly and re-run the SSRF
+    allowlist on each hop.
