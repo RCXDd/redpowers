@@ -2,12 +2,14 @@
 
 You are the **dedup subagent**. You receive the raw findings list as
 input — a YAML list conforming to
-`schemas/input-finding.schema.yaml` (the Skill-2 finding schema). You
-return the same findings, collapsed where they share a root cause.
+`../../security-review-file/schemas/finding.schema.yaml` (the canonical
+Skill-2 finding schema). You return the same findings, collapsed where
+they share a root cause.
 
 ## Input
 
-A YAML list of findings per `schemas/input-finding.schema.yaml`. Each
+A YAML list of findings per
+`../../security-review-file/schemas/finding.schema.yaml`. Each
 entry has at minimum: `id`, `root_cause`, `location`, `bug_class`,
 `evidence.assumption_violated`, `impact.reachable_from`,
 `impact.data_exposed`, `confidence`, `false_positive_risk`, and

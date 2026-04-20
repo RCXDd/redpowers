@@ -1,0 +1,162 @@
+# JSON-Schema (YAML-encoded) for a single security finding.
+#
+# PRODUCER: security-review-file (validation pass). This is the
+# canonical finding schema — the output shape of Skill 2.
+# CONSUMER: security-review-triage (dedup / chaining / ranking passes)
+# and security-review-repo (aggregator).
+#
+# Scope: defines ONE finding. A pipeline artifact is a YAML list of
+# these. The list is the common contract between detection (Skill 2)
+# and triage (Skill 4).
+#
+# Enums here are closed. Downstream skills rely on the closed set for
+# ranking and dedup logic — adding values silently is a breaking change.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://redpowers/schemas/finding.schema.yaml"
+title: Finding
+type: object
+additionalProperties: false
+required:
+  - id
+  - root_cause
+  - location
+  - bug_class
+  - evidence
+  - impact
+  - confidence
+  - reproduction_hint
+  - validated_dimensions
+  - false_positive_risk
+
+properties:
+
+  id:
+    type: string
+    pattern: "^[a-z0-9][a-z0-9-]*[a-z0-9]$"
+    description: Stable kebab-case slug. Unique within a findings list.
+
+  root_cause:
+    type: string
+    minLength: 1
+    description: |
+      One sentence. The invariant or mechanism behind the bug. Not the
+      symptom — the mistake. "Caller identity is not checked against
+      the resource owner" is a root cause; "users see other users'
+      data" is a symptom.
+
+  location:
+    type: string
+    pattern: "^[^:]+:[0-9]+$"
+    description: |
+      Repo-relative `path/to/file.ext:line`. Single primary location
+      only; additional sites go in `evidence.cross_file_refs`.
+
+  bug_class:
+    type: string
+    enum:
+      - authz
+      - injection
+      - crypto
+      - logic
+      - ssrf
+      - xss
+      - deserialization
+      - supply-chain
+
+  evidence:
+    type: object
+    additionalProperties: false
+    required: [data_flow, assumption_violated]
+    properties:
+      data_flow:
+        type: array
+        minItems: 2
+        items:
+          type: string
+          minLength: 1
+        description: |
+          Ordered steps from source to sink. Each item names a concrete
+          read, assignment, or call site. Minimum two steps — source
+          and sink. A single-item data flow is not a data flow.
+      assumption_violated:
+        type: string
+        minLength: 1
+        description: |
+          The invariant the code assumes but does not enforce. Written
+          as a literal sentence, subject-verb-object. This is the
+          wolfSSL-lesson field: the validator checks that violating
+          THIS invariant is what produces the claimed impact.
+      cross_file_refs:
+        type: array
+        items:
+          type: string
+        description: |
+          Optional. Callers, middleware, helpers the finding depends
+          on. Format `path/to/file.ext:line – note`.
+
+  impact:
+    type: object
+    additionalProperties: false
+    required: [type, reachable_from, data_exposed]
+    properties:
+      type:
+        type: string
+        minLength: 1
+        description: |
+          Capability gained on exploit. Open string for v0.1.0 — common
+          values include `idor`, `rce`, `info-disclosure`,
+          `privilege-escalation`, `dos`, `sql-injection`,
+          `path-traversal`, `open-redirect`. An enum would be premature.
+      reachable_from:
+        type: string
+        enum: [external, authenticated, internal]
+      data_exposed:
+        type: string
+        enum: [pii, payment, credentials, none]
+
+  confidence:
+    type: string
+    enum: [high, medium, low]
+
+  reproduction_hint:
+    type: string
+    minLength: 1
+    description: |
+      One-or-two-line capability description. What an attacker does,
+      not a working exploit. No payload strings, no curl commands with
+      live hosts.
+
+  validated_dimensions:
+    type: array
+    minItems: 1
+    maxItems: 5
+    uniqueItems: true
+    items:
+      type: integer
+      minimum: 1
+      maximum: 5
+    description: |
+      Which validator dimensions (from prompts/validation.md) were
+      checked AND passed for this finding. A finding with fewer than
+      three passed dimensions MUST be dropped before emission — so the
+      minimum in the artifact is 3. Dimensions are 1-indexed:
+      1 = root cause vs symptom
+      2 = reachability
+      3 = impact–invariant match
+      4 = realistic trigger
+      5 = false-positive check
+
+  false_positive_risk:
+    type: string
+    enum: [none, low, medium, high]
+    description: |
+      Set by the validation pass. `none|low` = all five dimensions
+      passed. `medium` = exactly three or four passed. `high` = reserved
+      for findings kept despite a known-FP-pattern match.
+
+  recommended_fix:
+    type: string
+    description: |
+      Optional. Mitigation guidance — library, pattern, or code change.
+      Not a patch. Consumed by the triage Recommended Fixes section.

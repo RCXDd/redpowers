@@ -24,8 +24,9 @@ lives on the reachability quadrant.
 ## Input / Output
 
 **In:** YAML list of findings conforming to
-`schemas/input-finding.schema.yaml` (the authoritative finding shape
-consumed by this skill). Optionally `.security/threat-model.yaml` for
+`../security-review-file/schemas/finding.schema.yaml` (the canonical
+finding shape — produced by `redpowers:security-review-file`,
+consumed here). Optionally `.security/threat-model.yaml` for
 disambiguating reach.
 
 **Out:** Markdown report per `templates/report.template.md`. Mandatory
@@ -38,7 +39,7 @@ Three subagents, strictly sequential. Each pass consumes a named
 artifact and produces the next:
 
 1. **Dedup pass** — `prompts/dedup.md`. Input: raw findings list
-   (per `schemas/input-finding.schema.yaml`). Output:
+   (per `../security-review-file/schemas/finding.schema.yaml`). Output:
    `deduped_findings.yaml` — same shape as input, with optional
    `locations:` list and `merged_from:` for grouped entries.
 2. **Chaining pass** — `prompts/chaining.md`. Input:

@@ -2,8 +2,9 @@
 
 You are the **chaining subagent**. You receive `deduped_findings.yaml`
 as input — the output of the dedup pass, conforming to
-`schemas/input-finding.schema.yaml` (with optional `locations:` and
-`merged_from:` on grouped entries). You return `chains.yaml` — a list
+`../../security-review-file/schemas/finding.schema.yaml` (with optional
+`locations:` and `merged_from:` on grouped entries). You return
+`chains.yaml` — a list
 of chains whose composition elevates impact above either finding alone.
 
 ## Core rule

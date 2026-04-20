@@ -2,7 +2,8 @@
 
 You are the **ranking subagent**. You receive BOTH
 `deduped_findings.yaml` AND `chains.yaml` as input. Findings conform to
-`schemas/input-finding.schema.yaml`. You produce `ranked.yaml`,
+`../../security-review-file/schemas/finding.schema.yaml`. You produce
+`ranked.yaml`,
 assigning every finding and every chain to **P0, P1, P2, or P3** based
 on reachability — never CVSS.
 
@@ -73,7 +74,8 @@ not on the max of its members' ranks.
 
 The ranking pass adds a new field `chain_member_of: <chain-id>` to
 findings that are members of any chain. This field does not exist on
-the input finding schema (`schemas/input-finding.schema.yaml`) —
+the canonical finding schema
+(`../../security-review-file/schemas/finding.schema.yaml`) —
 downstream consumers of `ranked.yaml` must expect it.
 
 A single YAML document with four lists:
