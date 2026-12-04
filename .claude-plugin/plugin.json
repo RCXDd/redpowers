@@ -1,7 +1,7 @@
 {
   "name": "redpowers",
   "description": "LLM-native vulnerability discovery as a Superpowers fork. Adds four security-review skills (threat-model, file, triage, repo) for Web/SaaS code in Node, Python, and Go.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Redpowers contributors (fork of Superpowers by Jesse Vincent)"
   },

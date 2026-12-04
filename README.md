@@ -12,9 +12,9 @@ Focus: **Web/SaaS code in Node, Python, and Go**. Mobile, native, IaC, and CI/CD
 
 ## Relationship to upstream Superpowers
 
-Redpowers builds on `obra/superpowers` by [Jesse Vincent](https://blog.fsck.com). All Superpowers skills (`brainstorming`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `dispatching-parallel-agents`, `requesting-code-review`, `receiving-code-review`, `using-git-worktrees`, `finishing-a-development-branch`, `writing-skills`, `using-superpowers`) are preserved unchanged. The four new `security-review-*` skills are fork-specific additions.
+Redpowers builds on `obra/superpowers` by [Jesse Vincent](https://blog.fsck.com). All Superpowers skills (`brainstorming`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `dispatching-parallel-agents`, `requesting-code-review`, `receiving-code-review`, `using-git-worktrees`, `finishing-a-development-branch`, `writing-skills`, `using-superpowers`, `diagnosing-superpowers`) are taken from upstream without fork modifications and are periodically synced (currently: Superpowers **v7.0.2**). The four new `security-review-*` skills are fork-specific additions.
 
-Upstream receives none of these changes. The upstream project explicitly rejects PRs that "rebrand the project, add fork-specific features, or merge fork branches" — see `CLAUDE.md` in this repo for the full upstream contribution policy (preserved verbatim from Superpowers). If you want the upstream core, install `obra/superpowers` instead. If you want the security-review additions, install Redpowers.
+Upstream receives none of these changes. The upstream project explicitly rejects PRs that "rebrand the project, add fork-specific features, or merge fork branches" — see `AGENTS.md` in this repo for the full upstream contribution policy (preserved verbatim from Superpowers). If you want the upstream core, install `obra/superpowers` instead. If you want the security-review additions, install Redpowers.
 
 Attribution: the Superpowers engineering philosophy, skill conventions, and the skill-discovery mechanism are all Jesse Vincent's work.
 
@@ -48,7 +48,7 @@ New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.agents\skills"
 cmd /c mklink /J "$env:USERPROFILE\.agents\skills\redpowers" "$env:USERPROFILE\.codex\redpowers\skills"
 ```
 
-Restart Codex to discover the skills. See `.codex/INSTALL.md` for details (the file still references `superpowers` in places — treat it as a template).
+Restart Codex to discover the skills. (Upstream Superpowers now ships through the official Codex plugin marketplace; that listing installs upstream, not Redpowers. The fork's Codex manifest lives at `.codex-plugin/plugin.json`.)
 
 ### Cursor
 
@@ -62,13 +62,23 @@ Or search for "redpowers" in the Cursor plugin marketplace.
 
 Add Redpowers to the `plugin` array in your `opencode.json`:
 
+OpenCode V1:
+
 ```json
 {
   "plugin": ["redpowers@git+https://github.com/RCXDd/redpowers.git"]
 }
 ```
 
-Restart OpenCode. See `.opencode/INSTALL.md` for migration notes.
+OpenCode V2 (2.0.4 or later) uses the `plugins` key:
+
+```json
+{
+  "plugins": ["redpowers@git+https://github.com/RCXDd/redpowers.git"]
+}
+```
+
+Restart OpenCode. See `.opencode/INSTALL.md` for details (it references `obra/superpowers` — substitute `RCXDd/redpowers`).
 
 ### GitHub Copilot CLI
 
@@ -82,6 +92,10 @@ copilot plugin install redpowers@redpowers-dev
 ```bash
 gemini extensions install https://github.com/RCXDd/redpowers
 ```
+
+### Other harnesses
+
+Upstream Superpowers also supports Antigravity, Devin CLI, Factory Droid, Grok Build CLI, Kimi Code, Pi, Qwen Code, Hermes Agent, and Muse. The corresponding manifests (`.antigravity-plugin/`, `.devin-plugin/`, `.kimi-plugin/`, `.muse-plugin/`, `.hermes-plugin/`, `.pi/`) are carried over from upstream. Follow the upstream install instructions for your harness and substitute `RCXDd/redpowers` for `obra/superpowers`. Note: the Hermes plugin keeps the internal name `superpowers` because its bootstrap code addresses skills as `superpowers:<skill>`.
 
 If you also have upstream Superpowers installed, the two plugins coexist — Redpowers adds four new skill directories and renames the plugin namespace from `superpowers` to `redpowers`.
 
@@ -138,13 +152,15 @@ The Superpowers engineering philosophy is otherwise unchanged:
 
 ## Versioning
 
-Redpowers does not track upstream Superpowers version numbers. This is v0.1.0 — first fork-specific release. Upstream may be at v5.x; Redpowers uses its own semver starting from 0.1.0.
+Redpowers does not track upstream Superpowers version numbers; it uses its own semver starting from 0.1.0. The current release is v0.2.0, which is synced with upstream Superpowers v7.0.2. See `CHANGELOG.md` for fork changes and `RELEASE-NOTES.md` for upstream changes.
+
+To pull in newer upstream improvements: `git remote add upstream https://github.com/obra/superpowers.git`, `git fetch upstream`, then merge `upstream/main` and keep the fork's identity fields (`name`, `author`, `homepage`, `repository`, `version`) in the plugin manifests.
 
 To install a pinned Redpowers version in OpenCode:
 
 ```json
 {
-  "plugin": ["redpowers@git+https://github.com/RCXDd/redpowers.git#v0.1.0"]
+  "plugin": ["redpowers@git+https://github.com/RCXDd/redpowers.git#v0.2.0"]
 }
 ```
 
@@ -152,9 +168,13 @@ To install a pinned Redpowers version in OpenCode:
 
 **Contributions to fork-specific files** (`skills/security-review-*`, `skills/security-review-patterns/`, `tests/pressure-tests/`, fixtures, and this README) are welcome against `github.com/RCXDd/redpowers`.
 
-**Do not send Redpowers changes upstream to `obra/superpowers`.** The upstream project has a 94% PR rejection rate and explicitly rejects fork-specific features and rebranding. See `CLAUDE.md` in this repo for the full upstream contribution policy — it is preserved verbatim and applies only to upstream PRs, not to fork contributions.
+**Do not send Redpowers changes upstream to `obra/superpowers`.** The upstream project has a 94% PR rejection rate and explicitly rejects fork-specific features and rebranding. See `AGENTS.md` in this repo for the full upstream contribution policy — it is preserved verbatim and applies only to upstream PRs, not to fork contributions.
 
 If you want to propose a new security-review pattern, add a Markdown file under `skills/security-review-patterns/<category>/<slug>.md` and open a PR against this fork.
+
+## Visual companion telemetry
+
+Inherited from upstream: by default, the Prime Radiant logo on brainstorming's optional visual companion is loaded from the Superpowers website, including the plugin version in the request (no project, prompt, or agent details). To disable it, set `SUPERPOWERS_DISABLE_TELEMETRY` to any true value. Claude Code's `DISABLE_TELEMETRY` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` opt-outs are honored too.
 
 ## License
 

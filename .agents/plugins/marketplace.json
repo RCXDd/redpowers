@@ -1,0 +1,20 @@
+{
+  "name": "redpowers-dev",
+  "interface": {
+    "displayName": "Redpowers Dev"
+  },
+  "plugins": [
+    {
+      "name": "redpowers",
+      "source": {
+        "source": "url",
+        "url": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

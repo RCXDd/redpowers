@@ -1,6 +1,25 @@
 {
   "name": "redpowers",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Redpowers (Superpowers fork) skills — security review plus Superpowers core workflows — and runtime bootstrap for coding agents",
   "type": "module",
-  "main": ".opencode/plugins/superpowers.js"
+  "main": ".opencode/plugins/superpowers.js",
+  "keywords": [
+    "pi-package",
+    "skills",
+    "security",
+    "vulnerability-discovery",
+    "appsec",
+    "tdd",
+    "debugging",
+    "workflow"
+  ],
+  "pi": {
+    "extensions": [
+      "./.pi/extensions/superpowers.ts"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  }
 }

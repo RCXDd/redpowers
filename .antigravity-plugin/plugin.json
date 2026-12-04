@@ -1,0 +1,29 @@
+{
+  "name": "redpowers",
+  "displayName": "Redpowers",
+  "version": "0.2.0",
+  "description": "LLM-native vulnerability discovery as a Superpowers fork: four security-review skills for Web/SaaS code plus the full Superpowers workflow skills.",
+  "logo": "assets/antigravity-logo.png",
+  "suggestedPrompts": [
+    "I've got an idea for something I'd like to build",
+    "Let's figure out why this broke"
+  ],
+  "category": "Developer Tools",
+  "keywords": [
+    "security",
+    "vulnerability-discovery",
+    "appsec",
+    "skills",
+    "tdd",
+    "debugging",
+    "collaboration",
+    "best-practices",
+    "workflows"
+  ],
+  "author": {
+    "name": "Redpowers contributors (fork of Superpowers by Jesse Vincent)"
+  },
+  "homepage": "https://github.com/RCXDd/redpowers",
+  "repository": "https://github.com/RCXDd/redpowers",
+  "license": "MIT"
+}

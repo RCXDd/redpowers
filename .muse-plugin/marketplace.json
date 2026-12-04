@@ -1,0 +1,18 @@
+{
+  "name": "redpowers-dev",
+  "description": "Development marketplace for Redpowers — LLM-native security-review skills (fork of Superpowers)",
+  "owner": {
+    "name": "Redpowers contributors (fork of Superpowers by Jesse Vincent)"
+  },
+  "plugins": [
+    {
+      "name": "redpowers",
+      "description": "LLM-native vulnerability discovery as a Superpowers fork: four security-review skills for Web/SaaS code plus the full Superpowers workflow skills.",
+      "version": "0.2.0",
+      "source": "./",
+      "author": {
+        "name": "Redpowers contributors (fork of Superpowers by Jesse Vincent)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "redpowers",
+  "version": "0.2.0",
+  "description": "LLM-native vulnerability discovery as a Superpowers fork: four security-review skills for Web/SaaS code plus the full Superpowers workflow skills.",
+  "author": {
+    "name": "Redpowers contributors (fork of Superpowers by Jesse Vincent)"
+  },
+  "homepage": "https://github.com/RCXDd/redpowers",
+  "repository": "https://github.com/RCXDd/redpowers",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "vulnerability-discovery",
+    "appsec",
+    "brainstorming",
+    "subagent-driven-development",
+    "skills",
+    "planning",
+    "tdd",
+    "debugging",
+    "code-review",
+    "workflow"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Redpowers",
+    "shortDescription": "Security review plus planning, TDD, debugging, and delivery workflows for coding agents",
+    "longDescription": "Redpowers is a fork of Superpowers. It adds LLM-native security review (threat model, per-file audit, whole-repo scan, triage) on top of Superpowers brainstorming, planning, TDD, debugging, parallel execution, code review, and finish-the-branch workflows.",
+    "developerName": "Redpowers contributors (fork of Superpowers by Jesse Vincent)",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "I've got an idea for something I'd like to build.",
+      "Let's add a feature to this project."
+    ],
+    "websiteURL": "https://github.com/RCXDd/redpowers",
+    "privacyPolicyURL": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+    "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    "brandColor": "#F59E0B",
+    "composerIcon": "./assets/superpowers-small.svg",
+    "logo": "./assets/app-icon.png",
+    "screenshots": []
+  }
+}
